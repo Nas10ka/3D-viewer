@@ -7,8 +7,8 @@ export class HeartModel {
     private readonly group: THREE.Group;
     private isDisposed: boolean = false;
 
-    constructor() {
-        this.geometry = new THREE.IcosahedronGeometry(1, 10);
+    constructor(geometry: THREE.BufferGeometry) {
+        this.geometry = geometry;
         this.material = new THREE.MeshStandardMaterial({
             color: 0xffffff,
             flatShading: true,

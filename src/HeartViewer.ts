@@ -15,7 +15,7 @@ export class HeartViewer {
     private readonly renderer: THREE.WebGLRenderer;
     private readonly controls: OrbitControls;
     private readonly resizeObserver: ResizeObserver;
-    private readonly model: HeartModel;
+    private model: HeartModel | null = null;
     private isDisposed = false;
     private frameId: number | null = null;
 
@@ -33,8 +33,6 @@ export class HeartViewer {
         this.camera.position.z = 2;
 
         this.renderer = new THREE.WebGLRenderer({ antialias: true });
-        this.model = new HeartModel();
-        this.scene.add(this.model.object);
         this.setupLighting();
         const devicePixelRatio = window.devicePixelRatio;
         const pixelRatio = Math.min(devicePixelRatio, 2);
@@ -94,6 +92,20 @@ export class HeartViewer {
         }   
     }
 
+    public setModel =(geometry: THREE.BufferGeometry): void => {
+        if(this.isDisposed) {
+            geometry.dispose();
+            return;
+        }
+        if (this.model) {
+            this.scene.remove(this.model.object);
+            this.model.dispose();
+            this.model = null;
+        }
+        this.model = new HeartModel(geometry);
+        this.scene.add(this.model.object);
+    }
+
     private animate = () : void => {
         this.frameId = requestAnimationFrame(this.animate);
         this.controls.update();
@@ -107,7 +119,7 @@ export class HeartViewer {
         this.stop();
         this.controls.dispose();
         this.resizeObserver.disconnect();
-        this.model.dispose();
+        this.model?.dispose();
         
         this.scene.clear();
         this.renderer.dispose();
