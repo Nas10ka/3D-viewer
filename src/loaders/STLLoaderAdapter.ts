@@ -12,6 +12,5 @@ export class STLLoaderAdapter implements GeometryLoader {
     public load = (url: string): Promise<THREE.BufferGeometry> => {
         return this.loader.loadAsync(url);
     }
-    
 
 }
