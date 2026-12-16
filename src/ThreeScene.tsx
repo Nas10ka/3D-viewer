@@ -40,7 +40,7 @@ const ThreeScene = () => {
 
         const loader = new STLLoaderAdapter();
         const viewer = new HeartViewer(container, { fov: FOV, near: NEAR, far: FAR });
-        void loadModel(loader, viewer,  '/models/heart.stl');
+        void loadModel(loader, viewer,  `${import.meta.env.BASE_URL}/models/heart.stl`);
 
         return () => {
             viewer.dispose();
