@@ -1,75 +1,60 @@
-# React + TypeScript + Vite
+# 3D Medical Model Viewer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An interactive heart model viewer built with React, TypeScript, Three.js, and Vite. The `medical-model` branch loads an STL heart model and renders it in the browser.
 
-Currently, two official plugins are available:
+**Live demo:** [https://nas10ka.github.io/3D-viewer/](https://nas10ka.github.io/3D-viewer/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- Load the bundled heart model from `public/models/heart.stl`.
+- Automatically center and scale the model to fit the scene.
+- Display a shaded surface with a wireframe overlay.
+- Rotate, zoom, and pan with damped orbit controls.
+- Resize the renderer and camera when the viewer container changes size.
+- Release model, renderer, and control resources when the viewer unmounts.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run locally
 
-## Expanding the ESLint configuration
+Use Node.js 24 and npm to match the deployment workflow.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git switch medical-model
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Open the local URL printed by Vite, including the `/3D-viewer/` base path.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Controls
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- **Rotate:** drag with the left mouse button.
+- **Zoom:** scroll the mouse wheel or pinch with two fingers.
+- **Pan:** drag with the right mouse button or move two fingers on a touch screen.
 
+## Available commands
+
+```bash
+npm run dev      # Start the development server
+npm run build    # Type-check and build into dist/
+npm run preview  # Serve the production build locally
+npm run lint     # Run ESLint
 ```
+
+## Project structure
+
+- `src/ThreeScene.tsx` connects React to the viewer, loads the STL geometry, and normalizes its size and position.
+- `src/HeartViewer.ts` manages the Three.js scene, camera, renderer, lighting, orbit controls, and render loop.
+- `src/HeartModel.ts` creates the shaded heart mesh and wireframe overlay.
+- `src/loaders/GeometryLoader.ts` defines the geometry loader interface.
+- `src/loaders/STLLoaderAdapter.ts` loads STL files through the Three.js STL loader.
+- `public/models/heart.stl` contains the bundled model.
+
+To use another STL model, replace `public/models/heart.stl` or update the model URL in `src/ThreeScene.tsx`.
+
+## Deployment
+
+GitHub Actions builds and deploys the `medical-model` branch to GitHub Pages on each push. The workflow can also be started manually for that branch.
+
+The workflow in `.github/workflows/deploy.yml` installs dependencies with `npm ci`, runs `npm run build`, and publishes `dist/`.
+
+Vite uses `base: '/3D-viewer/'` in `vite.config.ts` so the application and model assets resolve under the deployed project path.
